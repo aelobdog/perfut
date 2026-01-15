@@ -1,4 +1,4 @@
-#!/bin/sh
+#!/bin/bash
 
 usage() {
    echo "$0 [OPTIONS] -- <ARGS>"
@@ -21,7 +21,11 @@ STAT=0
 RECORD=0
 VALID=0
 
-while [[ "$#" -gt 0 ]]; do
+if [ $# -le 1 ]; then
+    usage
+fi
+
+while [ "$#" -gt 0 ]; do
     case "$1" in
         -s|--stat)
             STAT=1
@@ -54,9 +58,7 @@ elif [ $RECORD = 1 ]; then
     COMMAND=record
 fi
 
-if [ $# -le 1 ]; then
-    usage
-elif [ $VALID = 0 ]; then
+if [ $VALID = 0 ]; then
     usage
 fi
 
@@ -78,5 +80,7 @@ exec {perf_acknowledge_fd}<>${FIFO_PREFIX}.acknowledge
 export PERF_CTL_FD=${perf_control_fd}
 export PERF_ACK_FD=${perf_acknowledge_fd}
 
-perf $COMMAND --control fd:${perf_control_fd},${perf_acknowledge_fd} $@
+PERF=${PERF:-perf}
+
+$PERF $COMMAND --control fd:${perf_control_fd},${perf_acknowledge_fd} $@
 

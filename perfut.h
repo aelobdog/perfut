@@ -110,7 +110,8 @@ static const char *perfut_start_command = "enable";
 static const char *perfut_stop_command = "disable";
 static const char *perfut_acknowledge_command = "ack\n";
 
-typedef struct perfut_perf_manager {
+typedef struct perfut_perf_manager
+{
   int control_fd;
   int acknowledge_fd;
   int is_enabled;
@@ -137,7 +138,8 @@ int perfut_stop(perfut_perf_manager *ppman);
 #ifdef PERFUT_IMPLEMENTATION
 
 #ifndef PERFUT_DISABLE
-perfut_perf_manager perfut_create(int enable_at_start) {
+perfut_perf_manager perfut_create(int enable_at_start)
+{
   perfut_perf_manager ppman = {0};
   char *control_fd_env = getenv("PERF_CTL_FD");
   char *acknowledge_fd_env = getenv("PERF_ACK_FD");
@@ -150,7 +152,8 @@ perfut_perf_manager perfut_create(int enable_at_start) {
   return ppman;
 }
 
-int perfut_send_command(perfut_perf_manager *ppman, const char *command) {
+int perfut_send_command(perfut_perf_manager *ppman, const char *command)
+{
   if (ppman->is_enabled) {
     write(ppman->control_fd, command, strlen(command));
     char ack[5] = {0};
@@ -161,33 +164,63 @@ int perfut_send_command(perfut_perf_manager *ppman, const char *command) {
       return -1;
     }
   }
+  return 0;
 }
 
-int perfut_enable(perfut_perf_manager *ppman) { ppman->is_enabled = 1; }
+int perfut_enable(perfut_perf_manager *ppman)
+{
+  ppman->is_enabled = 1;
+  return 0;
+}
 
-int perfut_disable(perfut_perf_manager *ppman) { ppman->is_enabled = 0; }
+int perfut_disable(perfut_perf_manager *ppman)
+{
+  ppman->is_enabled = 0;
+  return 0;
+}
 
-int perfut_start(perfut_perf_manager *ppman) {
+int perfut_start(perfut_perf_manager *ppman)
+{
   return perfut_send_command(ppman, perfut_start_command);
 }
 
-int perfut_stop(perfut_perf_manager *ppman) {
+int perfut_stop(perfut_perf_manager *ppman)
+{
   return perfut_send_command(ppman, perfut_stop_command);
 }
 
-#else
-perfut_perf_manager perfut_create(int enable_at_start) {
-  return (perfut_perf_manager){};
+#else // PERFUT_DISABLE
+
+perfut_perf_manager perfut_create(int enable_at_start)
+{
+  return (perfut_perf_manager){0};
 }
-int perfut_send_command(perfut_perf_manager *ppman, const char *command) {
+
+int perfut_send_command(perfut_perf_manager *ppman, const char *command)
+{
   return 0;
 }
-int perfut_enable(perfut_perf_manager *ppman) { return 0; }
-int perfut_disable(perfut_perf_manager *ppman) { return 0; }
-int perfut_start(perfut_perf_manager *ppman) { return 0; }
-int perfut_stop(perfut_perf_manager *ppman) { return 0; }
-#endif
 
-#endif
+int perfut_enable(perfut_perf_manager *ppman)
+{
+  return 0;
+}
 
+int perfut_disable(perfut_perf_manager *ppman) 
+{
+  return 0;
+}
+
+int perfut_start(perfut_perf_manager *ppman) 
+{
+  return 0;
+}
+
+int perfut_stop(perfut_perf_manager *ppman) 
+{
+  return 0;
+}
+
+#endif // PERFUT_DISABLE 
+#endif // PERFUT_IMPLEMENTATION
 #endif // PERFUT_H
